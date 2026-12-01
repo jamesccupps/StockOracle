@@ -34,7 +34,9 @@ export class Bus {
   }
   emit(evt, data) {
     for (const fn of this.handlers.get(evt) || []) {
-      try { fn(data); } catch (e) { console.error(`handler for ${evt}`, e); }
+      // evt comes from the server; as an argument, not the format string,
+      // a % in it can't turn into a format specifier
+      try { fn(data); } catch (e) { console.error("handler for %s", evt, e); }
     }
   }
 }
