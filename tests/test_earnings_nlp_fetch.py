@@ -1,6 +1,7 @@
 """earnings_nlp finds the company's own earnings release through EDGAR's JSON endpoints."""
 import json
 from datetime import datetime, timedelta
+from urllib.parse import urlparse
 
 import pytest
 
@@ -75,7 +76,9 @@ def test_reads_the_earnings_release_exhibit(collector):
 
 def test_no_full_text_search_or_browse_edgar(collector):
     collector._fetch_latest_8k("EXMP")
-    assert not any("efts.sec.gov" in u or "browse-edgar" in u for u in collector.requested)
+    urls = [urlparse(u) for u in collector.requested]
+    assert all(u.hostname != "efts.sec.gov" for u in urls)
+    assert all(u.path != "/cgi-bin/browse-edgar" for u in urls)
 
 
 def test_unknown_ticker_is_none(collector):
